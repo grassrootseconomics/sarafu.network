@@ -14,11 +14,13 @@ import { SendDialog } from "../dialogs/send-dialog";
 import { toast } from "sonner";
 import { useMounted } from "~/hooks/use-mounted";
 import { useIsContractOwner } from "~/hooks/use-is-owner";
+import { clcVoucherMigrationHref } from "~/lib/clc-migration";
 import { type RouterOutputs } from "~/lib/trpc";
 import { VoucherType } from "~/server/enums";
 import ChangeSinkAddressDialog from "../dialogs/change-sink-dialog";
 import MintToDialog from "../dialogs/mint-to-dialog";
 import { TransferOwnershipDialog } from "../dialogs/transfer-ownership-dialog";
+import { MigrateToClcButton } from "../migration/migrate-to-clc-button";
 import { useVoucherDetails } from "../pools/hooks";
 import { Button } from "../ui/button";
 
@@ -194,6 +196,19 @@ export function BasicVoucherFunctions({
               Transfer Owner
             </Button>
           }
+        />
+      )}
+      {isOwner && voucher && (
+        <MigrateToClcButton
+          href={clcVoucherMigrationHref({
+            name: voucher.voucher_name,
+            symbol: voucher.symbol,
+            description: voucher.voucher_description,
+            price: voucher.voucher_value,
+            unitOfAccount: voucher.voucher_uoa,
+            website: voucher.voucher_website,
+            iconUrl: voucher.icon_url,
+          })}
         />
       )}
       {account?.connector?.id &&

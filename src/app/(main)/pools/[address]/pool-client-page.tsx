@@ -226,7 +226,7 @@ export function PoolClientPage({
               ) : null}
 
               {/* Action Buttons */}
-              <div className="pt-2 ">{pool && <PoolButtons pool={pool} />}</div>
+              <div className="pt-2 ">{pool && <PoolButtons pool={pool} metadata={metadata} />}</div>
             </div>
           </div>
         </div>

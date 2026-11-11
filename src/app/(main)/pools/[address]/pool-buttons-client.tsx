@@ -3,6 +3,7 @@
 
 import { PiggyBank } from "lucide-react";
 import { ConnectButton } from "~/components/buttons/connect-button";
+import { MigrateToClcButton } from "~/components/migration/migrate-to-clc-button";
 import { DonateToPoolButton } from "~/components/pools/forms/donate-form";
 import { PoolFeesDialog } from "~/components/pools/forms/fees-form";
 import { SwapDialog } from "~/components/pools/forms/swap-form";
@@ -11,8 +12,16 @@ import { type SwapPool } from "~/components/pools/types";
 import { Button } from "~/components/ui/button";
 import { useAuth } from "~/hooks/use-auth";
 import { useIsContractOwner } from "~/hooks/use-is-owner";
+import { clcPoolMigrationHref } from "~/lib/clc-migration";
+import { type RouterOutputs } from "~/lib/trpc";
 
-export function PoolButtons({ pool }: { pool: SwapPool }) {
+export function PoolButtons({
+  pool,
+  metadata,
+}: {
+  pool: SwapPool;
+  metadata?: RouterOutputs["pool"]["get"];
+}) {
   const auth = useAuth();
   const isOwner = useIsContractOwner(pool.address);
 
@@ -32,6 +41,18 @@ export function PoolButtons({ pool }: { pool: SwapPool }) {
                   Withdraw Fees
                 </Button>
               }
+            />
+          )}
+          {isOwner && pool && (
+            <MigrateToClcButton
+              href={clcPoolMigrationHref({
+                name: metadata?.pool_name ?? pool.name,
+                description: metadata?.swap_pool_description,
+                unitOfAccount: metadata?.unit_of_account,
+                tags: metadata?.tags,
+                feePercentage: pool.feePercentage,
+                imageUrl: metadata?.banner_url,
+              })}
             />
           )}
         </>

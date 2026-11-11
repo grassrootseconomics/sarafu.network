@@ -2,7 +2,7 @@
 
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { type ColumnDef } from "@tanstack/react-table";
-import { AlertTriangle, Edit, Plus, RefreshCw } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Edit, Plus, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Progress } from "~/components/ui/progress";
@@ -11,6 +11,7 @@ import { useIsContractOwner } from "~/hooks/use-is-owner";
 import { type RouterOutputs } from "~/lib/trpc";
 import { formatCurrencyValue } from "~/utils/units/number";
 import { fromRawPriceIndex } from "~/utils/units/pool";
+import { MigrateApprovalForm } from "~/components/migration/migrate-approval-form";
 import { ResponsiveModal } from "~/components/responsive-modal";
 import { BasicTable } from "../../tables/table";
 import { Button } from "../../ui/button";
@@ -37,6 +38,7 @@ export const PoolVoucherTable = (props: {
   );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [voucher, setVoucher] = useState<SwapPoolVoucher | null>(null);
+  const [migrating, setMigrating] = useState<SwapPoolVoucher | null>(null);
   const client = useQueryClient();
   const isFetchingPool = useIsFetching({ queryKey: ["swapPool"] });
   const unitOfAccount = props.metadata?.unit_of_account;
@@ -130,6 +132,24 @@ export const PoolVoucherTable = (props: {
         );
       },
     });
+    columns.push({
+      header: "Migrate",
+      cell: ({ row }: { row: { original: SwapPoolVoucher } }) => {
+        return (
+          <Button
+            onClick={(e) => {
+              e.stopPropagation();
+              setMigrating(row.original);
+            }}
+            size="sm"
+            variant="ghost"
+            aria-label={`Approve ${row.original.symbol ?? "voucher"} on Cosmo-Local Credit`}
+          >
+            <ArrowUpRight className="h-4 w-4" />
+          </Button>
+        );
+      },
+    });
   }
 
   return (
@@ -174,6 +194,23 @@ export const PoolVoucherTable = (props: {
           </div>
         </div>
       </div>
+      {isOwner && pool && (
+        <ResponsiveModal
+          open={migrating !== null}
+          onOpenChange={(open) => {
+            if (!open) setMigrating(null);
+          }}
+          title="Approve on Cosmo-Local Credit"
+        >
+          {migrating && (
+            <MigrateApprovalForm
+              sarafuPoolAddress={pool.address}
+              voucher={migrating}
+              onDone={() => setMigrating(null)}
+            />
+          )}
+        </ResponsiveModal>
+      )}
       <div className="p-0 bg-white rounded-lg shadow-xs">
         {data.length > 0 ? (
           <BasicTable
